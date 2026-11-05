@@ -1,0 +1,37 @@
+::id(tetch.readme)
+::meta{
+  title: "tetch - Tomet サイドカー生成・外部抽出・同期ツール"
+}
+
+=[ tetch ]
+
+非 Tomet ファイル（動画、画像、スクリプト、ソースコードなど）と Tomet を繋ぎ止めるサイドカー生成・外部メタデータ抽出・同期 CLI。
+
+純粋で静的な Tomet の外側に広がる OS 世界から、外部コマンド（`ffprobe`, `exiftool`, `git`, シェル等）という「劇薬（Caustic）」を用いてメタデータを採取し、Tomet サイドカー（`.tmt`）へ深く刻印（Etch）します。
+
+==[ 特徴 ]
+
+- **異種ファイルの接着**: `.mp4`, `.rs`, `.sh`, `.jpg` などの横に、静的な `.tmt` 副読本をスキャフォールド。
+- **Blueprint 駆動の外部抽出**: `${etch.target.sha256}` や `${etch.cmd("...")}` を使った自由なメタデータ抽出。
+- **ドリフト検知**: 対象ファイルが変更・再エンコードされたズレを `tetch check` で検知。
+- **非破壊同期**: `tetch sync` は人間が書いた本文（Body）を保持したまま、メタデータのみを安全に再計算・更新。
+- **sisho 連携**: `sisho check` に乗せられる終了コード体系（0: OK, 1: 変更検知, 2: エラー）と JSON 出力を完備。
+
+==[ 使い方 ]
+
+```bash
+# 1. デフォルトのサイドカーを生成
+tetch init assets/sample.mp4
+
+# 2. ブループリントを指定して外部コマンドを実行・焼き込み
+tetch init scripts/deploy.sh --blueprint blueprints/script.blueprint.tmt
+
+# 3. リポジトリ内のサイドカーの整合性・ドリフトを検証 (CI用)
+tetch check .
+
+# 4. JSON 形式で結果を出力
+tetch check . --format json
+
+# 5. 更新された対象ファイルに合わせてメタデータを再同期
+tetch sync .
+```
