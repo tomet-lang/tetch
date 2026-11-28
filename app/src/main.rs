@@ -3,7 +3,7 @@
 //! Layer 2 CLI binary (`tetch`) for executing and verifying Tomet
 //! `$cache.command(...)` entries.
 //!
-//! `tetch-cli` never spawns external processes directly (`std::process::Command`
+//! `tetch-cli` never spawns external processes directly (subprocess execution
 //! is confined exclusively to `tetch-exec` at Layer 0).
 
 mod cli;

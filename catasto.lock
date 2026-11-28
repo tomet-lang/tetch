@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "files": {
+    ".editorconfig": {
+      "sha256": "dd25aacb9e34b5819b0b0645843fd42f786ca0bb4f9089afa922f162e593179f",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/.editorconfig"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    ".envrc": {
+      "sha256": "3c8bdb9d52dd4e7440a504e0f43bb3a1929c06f8f4f2d4d7ef41baab974e39e2",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/.envrc"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    ".gitattributes": {
+      "sha256": "2c4d2530e6c2f455de09b135a57ea1ec71790ccffaa4eadcdd4643ee466d76c3",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/.gitattributes"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    ".github/workflows/nix-ci.yml": {
+      "sha256": "572ebb0f03d139314ee7c638e6e6cf62b585b3bf112dd0e71dfd1905dad562bc",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/.github/workflows/nix-ci.yml"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "CLAUDE.md": {
+      "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/CLAUDE.md"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "LICENSE-APACHE": {
+      "sha256": "a549c19a5c34ad57b10e336bdfad9cb6040c2fc311ed217f01c7a9c4ddee6015",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/LICENSE-APACHE"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "LICENSE-MIT": {
+      "sha256": "24d88f36f2620d2b18d70bc2136e103b1f9910a63a4614d94404577b2a41f5a0",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/LICENSE-MIT"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "nix/formatter.nix": {
+      "sha256": "a8868cd1cda64877a3dc4986f5ec45fc1390aba49a6fa41846ca865438844772",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/nix/formatter.nix"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/agent/behavior.tmt": {
+      "sha256": "bb89410e6d00c5c642d5f6536afa8e85f11902568dfce130f4d829310cadced2",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/agent/behavior.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/agent/commit-policy.tmt": {
+      "sha256": "da42b61c851d47d391972603143d52662b8cac9f03df1f4620912f6e9fc19bec",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/agent/commit-policy.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/agent/task.tmt": {
+      "sha256": "6baec1e1c0ec8e3684bf267defd9967a683a0111bf3d793e5628019c1792014f",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/agent/task.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/agent/writ.tmt": {
+      "sha256": "6ba59bbc66735f5590bc1f2a871c7d614037bf20ad247c693baeb42cbbd59dc7",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/agent/writ.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/convention/code-comment.tmt": {
+      "sha256": "e7cfe8166497384d2b96565f177a3e27cc7e2a19814cf3906769f345cb4f5ad3",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/convention/code-comment.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/convention/commit.tmt": {
+      "sha256": "5923a3806378c6fd5a3e419fdec48801e6bb59a3b3a4ae457333015782926df7",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/convention/commit.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/convention/document.tmt": {
+      "sha256": "2afab17533c92cec0796d61157e05ae37a710e8f8b15e486238af4adf83c9cf2",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/convention/document.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/convention/principles.tmt": {
+      "sha256": "e8d2f9a0f9eeee44a7bfdd27d5d5dcc5c99fe9d6bcc386d3f7debfac03e16064",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/convention/principles.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/howto/jj.tmt": {
+      "sha256": "35447fd7b97e90aff45f392752f193c8e22ef5a32c7851fbe73c04c9786f7862",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/howto/jj.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/dev/howto/nix.tmt": {
+      "sha256": "dcf5a4e12184f7ff1ad6873ffbc0abfd87d474562f1520cc8579697849ff03ef",
+      "source": {
+        "git": "https://github.com/tomet-lang/commonfiles.git",
+        "rev": "main",
+        "path": "base/tmtroot/dev/howto/nix.tmt"
+      },
+      "commit": "77f520ba7add3b3ee07b7e48e03f6509341ff87c"
+    },
+    "tmtroot/schema/catasto@0.1.0.blueprint.ctmt": {
+      "sha256": "4e723aac057079cf32c49321320ff85c7e5ff02b261b061c9a563370271bf306",
+      "source": {
+        "git": "https://github.com/tomet-lang/fs-catasto.git",
+        "rev": "main",
+        "path": "tmtroot/schema/catasto@0.1.0.blueprint.ctmt"
+      },
+      "commit": "eb28aacc196c30f9ae45e20fabaf123da3267442"
+    },
+    "tmtroot/schema/catasto@0.1.0.vocabulary.tmt": {
+      "sha256": "5286fd67b4df2e7629ccd70ae12b1156e97a5870abfbc025678e9c2fe52c4d17",
+      "source": {
+        "git": "https://github.com/tomet-lang/fs-catasto.git",
+        "rev": "main",
+        "path": "tmtroot/schema/catasto@0.1.0.vocabulary.tmt"
+      },
+      "commit": "eb28aacc196c30f9ae45e20fabaf123da3267442"
+    },
+    "tmtroot/schema/rust@0.1.0.vocabulary.tmt": {
+      "sha256": "a34a84db3416f5647ad877ba312973c42a8240adc17c73cc6841121d0c1acd02",
+      "source": {
+        "git": "https://github.com/tomet-lang/vocabularies.git",
+        "rev": "main",
+        "path": "vocabularies/rust/rust@0.1.0.vocabulary.tmt"
+      },
+      "commit": "373d3b5ba079666d9af19250c0c05d198b723330"
+    },
+    "tmtroot/schema/writ@0.1.0.vocabulary.tmt": {
+      "sha256": "65273b2ab397a2261ef9932c7a4bc3620c36e08dd7a2e3fd546851fca17e37da",
+      "source": {
+        "git": "https://github.com/tomet-lang/vocabularies.git",
+        "rev": "main",
+        "path": "vocabularies/writ/writ@0.1.0.vocabulary.tmt"
+      },
+      "commit": "373d3b5ba079666d9af19250c0c05d198b723330"
+    }
+  }
+}

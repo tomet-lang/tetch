@@ -325,10 +325,7 @@ pub fn print_trust_update(
     for key in updated {
         println!("{state}: {key}");
     }
-    println!(
-        "tetch: marked {} command(s) as {state}",
-        updated.len()
-    );
+    println!("tetch: marked {} command(s) as {state}", updated.len());
     Ok(())
 }
 

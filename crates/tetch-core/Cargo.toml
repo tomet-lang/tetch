@@ -1,12 +1,12 @@
 [package]
-name                 = "tetch-core"
-version.workspace    = true
-edition.workspace    = true
+name                   = "tetch-core"
+version.workspace      = true
+edition.workspace      = true
 rust-version.workspace = true
-license.workspace    = true
-homepage.workspace   = true
-repository.workspace = true
-description          = "Layer 1 core logic for tetch: vault collection, input hashing, cache inspection, trust DB, and sync/check/clean/list."
+license.workspace      = true
+homepage.workspace     = true
+repository.workspace   = true
+description            = "Layer 1 core logic for tetch: vault collection, input hashing, cache inspection, trust DB, and sync/check/clean/list."
 
 [dependencies]
 tetch-exec        = { workspace = true }

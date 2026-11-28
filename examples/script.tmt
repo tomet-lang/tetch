@@ -1,0 +1,13 @@
+::id(example-script)
+::meta(
+  title: "Deploy Script"
+  lines: $cache.command("wc -l < sample.sh", inputs: ("sample.sh"))
+  shebang: $cache.command("head -n 1 sample.sh", inputs: ("sample.sh"))
+)
+
+=[ Deploy Script ]
+
+This example vault demonstrates `$cache.command(...)` caching with `inputs` drift tracking on `sample.sh`.
+
+- Line count: $cache.command("wc -l < sample.sh", inputs: ("sample.sh"))
+- Shebang: $cache.command("head -n 1 sample.sh", inputs: ("sample.sh"))

@@ -4,8 +4,8 @@ version.workspace      = true
 edition.workspace      = true
 rust-version.workspace = true
 license.workspace      = true
-homepage.workspace   = true
-repository.workspace = true
+homepage.workspace     = true
+repository.workspace   = true
 description            = "CLI binary (`tetch`) for executing and verifying Tomet `$cache.command(...)` entries."
 publish                = false
 

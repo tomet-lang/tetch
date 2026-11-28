@@ -1,12 +1,12 @@
 [package]
-name                 = "tetch-exec"
-version.workspace    = true
-edition.workspace    = true
+name                   = "tetch-exec"
+version.workspace      = true
+edition.workspace      = true
 rust-version.workspace = true
-license.workspace    = true
-homepage.workspace   = true
-repository.workspace = true
-description          = "Layer 0 shell command execution and GNU jobserver concurrency gate for tetch."
+license.workspace      = true
+homepage.workspace     = true
+repository.workspace   = true
+description            = "Layer 0 shell command execution and GNU jobserver concurrency gate for tetch."
 
 [dependencies]
 jobserver-gate = { workspace = true }

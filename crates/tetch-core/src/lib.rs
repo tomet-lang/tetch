@@ -3,7 +3,7 @@
 //! Layer 1 core logic for `tetch`, the external command cache producer for
 //! Tomet (`$cache.command(...)`).
 //!
-//! `tetch-core` performs no direct process spawning (`std::process::Command`
+//! `tetch-core` performs no direct process spawning (subprocess execution
 //! is confined exclusively to `tetch-exec` at Layer 0).
 //!
 //! =[ Responsibilities ]
@@ -32,7 +32,9 @@ pub use ops::{
     clean, list, sync,
 };
 pub use state::{EntryStatus, OrphanEntry};
-pub use trust::{TRUST_SCHEMA_VERSION, TrustDb, TrustState, canonical_vault_key, default_trust_path};
+pub use trust::{
+    TRUST_SCHEMA_VERSION, TrustDb, TrustState, canonical_vault_key, default_trust_path,
+};
 
 #[cfg(test)]
 mod tests {
@@ -143,7 +145,10 @@ mod tests {
     fn local_command_without_local_enabled_errors_clearly() {
         let sb = Sandbox::new("no_local_decl");
         sb.write("vault.config.tmt", "::cache(dir: \".tomet/cache\")\n");
-        sb.write("note.tmt", "Out: $cache.command(\"echo hi\", local: true)\n");
+        sb.write(
+            "note.tmt",
+            "Out: $cache.command(\"echo hi\", local: true)\n",
+        );
 
         let err = sb.with_env(|| check(&sb.root).unwrap_err());
         assert!(matches!(err, CoreError::Config(_)), "got {err:?}");
@@ -168,10 +173,7 @@ mod tests {
             let reloaded = TrustDb::load().unwrap();
             assert_eq!(reloaded.status(&sb.root, "echo hi"), TrustState::Allowed);
             assert_eq!(reloaded.status(&sb.root, "rm -rf /"), TrustState::Denied);
-            assert_eq!(
-                reloaded.status(&sb.root, "echo hi "),
-                TrustState::Untrusted
-            );
+            assert_eq!(reloaded.status(&sb.root, "echo hi "), TrustState::Untrusted);
 
             let mut db2 = reloaded;
             db2.untrust(&sb.root, "echo hi");
@@ -256,7 +258,11 @@ greeting: $cache.command("printf 'hello-ctmt\n'")
             // 2. List shows Untrusted + Missing
             let lst1 = list(&sb.root).unwrap();
             assert_eq!(lst1.entries.len(), 3);
-            assert!(lst1.entries.iter().all(|e| e.trust == TrustState::Untrusted));
+            assert!(
+                lst1.entries
+                    .iter()
+                    .all(|e| e.trust == TrustState::Untrusted)
+            );
 
             // 3. Dry run shows planned + untrusted without executing
             let dry = sync(
@@ -321,10 +327,7 @@ greeting: $cache.command("printf 'hello-ctmt\n'")
             .unwrap();
             assert_eq!(synced2.updated.len(), 1);
             assert_eq!(synced2.skipped_ok, 2);
-            assert_eq!(
-                synced2.updated[0].key,
-                "grep -c . < scripts/data.txt"
-            );
+            assert_eq!(synced2.updated[0].key, "grep -c . < scripts/data.txt");
 
             let r4 = check(&sb.root).unwrap();
             assert!(r4.is_clean());
@@ -334,10 +337,7 @@ greeting: $cache.command("printf 'hello-ctmt\n'")
             let r5 = check(&sb.root).unwrap();
             assert!(!r5.is_clean());
             assert_eq!(r5.counts.orphaned, 1);
-            assert_eq!(
-                r5.orphaned[0].key.as_deref(),
-                Some("printf 'hello-ctmt\n'")
-            );
+            assert_eq!(r5.orphaned[0].key.as_deref(), Some("printf 'hello-ctmt\n'"));
 
             // 8. Clean dry-run leaves orphan intact, real clean removes it
             let c_dry = clean(&sb.root, true).unwrap();
@@ -508,7 +508,10 @@ B: $cache.command("printf 'beta\n'")
         );
 
         let err = sb.with_env(|| check(&sb.root).unwrap_err());
-        assert!(matches!(err, CoreError::InvalidInputPath { .. }), "got {err:?}");
+        assert!(
+            matches!(err, CoreError::InvalidInputPath { .. }),
+            "got {err:?}"
+        );
     }
 
     #[test]
@@ -587,7 +590,10 @@ Local: $cache.command("printf 'from-local\n'", local: true)
             );
             let serialized = format!("{doc:?}");
             assert!(serialized.contains("\"2\""), "doc was: {serialized}");
-            assert!(serialized.contains("\"from-local\""), "doc was: {serialized}");
+            assert!(
+                serialized.contains("\"from-local\""),
+                "doc was: {serialized}"
+            );
         });
     }
 }

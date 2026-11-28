@@ -1,0 +1,81 @@
+::id(tetch.design)
+::meta(
+  title: "tetch 設計"
+)
+
+=[ 位置づけ ]
+
+`tetch` は、`tomet` エコシステムの他ツール（`tomet`・`fs-catasto`・`twrit` 等）を pure に保つための隔離層。`tomet` が持つ汎用キャッシュ構造 `$cache.<kind>(...)` のうち、**`kind == "command"`**（`$cache.command(...)`）を担う生産者（実行器）である。
+
+- `tomet` は `tetch` を知らない。依存は `tetch -> tomet` の一方向。
+- 文書側にはツール名 `tetch` を書かず、役割名 `command` を書く。
+
+=[ 対象収集とキャッシュ規約 ]
+
+`tetch` は `tomet` のクレートを使って vault の設定（`::cache`）と全 `.tmt` / `.ctmt` 文書を読み、構文木から `$cache.command(...)` のキャッシュ構造体を収集する。
+
+- **1コマンド1ファイル**: `<cache_dir>/command/<sha256(utf8(key))>.cache.ctmt`
+- **二層（選択可能）**:
+  - 既定（`local: false`）: `vault.config.tmt` の `::cache(dir: ...)` 配下（Git 管理・再現用）。
+  - `local: true`: `$TOMET_CACHE_DIR` または `$XDG_CACHE_HOME/tomet/cache/<vault識別子>/command/` 配下（ローカル限定）。
+- **既定パスなし**: `::cache` が宣言されていない vault では対象なし（コマンドがあれば設定エラー）。
+
+=[ 実行モデル ]
+
+- **実行方式**: シェル経由（Unix は `sh -c <command>`）。
+- **作業ディレクトリ**: 常に vault ルート固定（呼び出し元文書のパスには依存しない）。
+- **並列実行**: `sisho` や親プロセスから引き継いだ GNU `jobserver` のトークン数に従って並列実行する。
+- **失敗時**: 終了コードが `0` 以外ならエラーとして報告し、キャッシュファイルには書き込まない（既存キャッシュがあれば壊さず残す）。
+- **出力の正規化**: 標準出力（UTF-8）の末尾改行（`\r\n` または `\n`）を除去して `value` に格納する。
+
+=[ 書き出し形式と無効化（Invalidation） ]
+
+キャッシュファイルは `cotomet`（`.ctmt`）形式で書き出す。
+
+```text
+`` ::kind(cache)
+``
+`` key:   "wc -l < scripts/deploy.sh"
+`` value: "42"
+`` meta:  (
+``   inputs: (
+``     "scripts/deploy.sh": "e3b0c442..."
+``   )
+`` )
+```
+
+- **基本方針**: キャッシュファイルが存在すれば再実行しない。強制更新は明示的に行う（`tetch sync --force`）。
+- **`inputs` による変更検知**: `$cache.command(..., inputs: (...))` が指定されている場合、実行時に各入力ファイル（vault ルート基準の相対パス）の SHA-256 を `meta.inputs` に記録する。
+- **`stale` 判定**: `inputs` に指定されたファイルの現在の SHA-256 が記録と異なる（またはファイルが存在しない、あるいは `inputs` の一覧自体が変わった）場合、`stale` とみなす。
+- **TTL は設けない**: 時間経過で結果が変わると `sisho check` の再現性が壊れるため、初期設計では扱わない。
+
+=[ 信頼境界（セキュリティ） ]
+
+任意の `.tmt` 本文の奥に埋め込まれたコマンドが `git pull` 等で勝手に実行されるのを防ぐため、`sisho` と同じ思想でマシンローカルの信頼データベースを持つ。
+
+- **保存先**: `$XDG_DATA_HOME/tetch/trust.json`（既定 `~/.local/share/tetch/trust.json`）。リポジトリ内には絶対に置かない。
+- **承認単位**: `vault の正規化パス × コマンド文字列`（`allowed` / `denied` / `untrusted`）。コマンドが1文字でも変われば未承認に戻る。
+- **未承認時の挙動**: `tetch sync` は未承認コマンドを実行せず、終了コード `126` で拒否する（CI 等の管理された環境向けには明示フラグ `--allow-all` を用意）。
+- **`tetch check` は承認不要**: コマンドを一切実行しないため、どの環境でもそのまま走る。
+
+=[ CLI 仕様 ]
+
+- `tetch check [path] [--json]`: コマンドを実行せず整合性を検証する。`missing`・`stale`・`orphaned`・`corrupt` が1件でもあれば終了コード `1`。対象が無ければ `0`。
+- `tetch sync [path] [--force] [--only <key|hash>] [--dry-run] [--allow-all]`: `missing` と `stale`（`--force` 時は全件）を実行してキャッシュを更新する。
+- `tetch clean [path] [--dry-run]`: どの文書からも参照されなくなった `orphaned` キャッシュファイルを削除する。
+- `tetch list [path] [--json]`: 全 `$cache.command` の一覧と状態（`ok` / `missing` / `stale` / `orphaned`、`local` 有無、承認状態）を表示する。
+- `tetch allow <target>` / `tetch deny <target>` / `tetch untrust <target>`: `trust.json` の承認状態を操作する。
+- `tetch --version`: バージョン表示（`sisho` 連携の約束）。
+
+終了コード: `0`（OK）、`1`（検証失敗・ドリフト）、`2`（使い方・ツール自体のエラー）、`126`（未承認コマンドによる拒否）。
+
+=[ `sisho` 連携 ]
+
+- **`sisho check` に参加する**: 読み取り専用・コマンド非実行・対象なしなら `0` で終わるため、`catasto check` と同じくそのまま組み込む。
+- **`sisho fix` には入れない**: 外部コマンド実行を伴うため、`catasto sync` と同じく外し、`sisho tetch sync` で明示実行する。
+
+=[ ワークスペース構成 ]
+
+- `crates/tetch-exec`（層 0）: 外部コマンドの起動（`sh -c`、Vault ルート固定、末尾改行除去、`jobserver` 連携）。プロセスを起動する唯一のクレート。
+- `crates/tetch-core`（層 1）: `tomet` からのキャッシュ構造体収集、`inputs` ハッシュ計算、`.cache.ctmt` 読み書き、`trust.json` 判定、`check` / `sync` / `clean` / `list` の実装。
+- `app`（`tetch-cli`、層 2）: CLI バイナリ `tetch`。

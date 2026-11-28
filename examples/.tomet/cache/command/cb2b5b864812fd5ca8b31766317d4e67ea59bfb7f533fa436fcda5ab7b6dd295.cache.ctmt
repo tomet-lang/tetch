@@ -1,0 +1,5 @@
+::kind(cache)
+
+key: "head -n 1 sample.sh"
+value: "#!/usr/bin/env bash"
+meta: (inputs: (sample.sh: 6c46ef723de0d9065eefadcfee392d648477ed2fb00611a48778e3952f701358))

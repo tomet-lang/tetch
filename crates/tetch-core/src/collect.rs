@@ -131,20 +131,15 @@ pub fn collect_vault(path: &Path) -> Result<VaultContext, CoreError> {
         parsed_cache.insert(canon, reqs);
     }
 
-    let shared_cache_dir = if any_shared
-        || config
-            .cache
-            .dir
-            .as_deref()
-            .is_some_and(|d| !d.is_empty())
-    {
-        Some(
-            tomet_load::resolve_cache_dir(&vault_root, &config.cache, false)
-                .map_err(CoreError::Config)?,
-        )
-    } else {
-        None
-    };
+    let shared_cache_dir =
+        if any_shared || config.cache.dir.as_deref().is_some_and(|d| !d.is_empty()) {
+            Some(
+                tomet_load::resolve_cache_dir(&vault_root, &config.cache, false)
+                    .map_err(CoreError::Config)?,
+            )
+        } else {
+            None
+        };
 
     let local_cache_dir = if any_local || config.cache.local {
         Some(

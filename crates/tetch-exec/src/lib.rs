@@ -212,17 +212,13 @@ where
                 .unwrap_or(4)
         })
         .max(1);
-    let client = Client::new(limit.saturating_sub(1))
-        .map_err(|source| ExecError::Jobserver { source })?;
+    let client =
+        Client::new(limit.saturating_sub(1)).map_err(|source| ExecError::Jobserver { source })?;
     let gate = JobServerGate::new(client);
     run_with_gate(&gate, items, &f)
 }
 
-fn run_with_gate<T, R, F>(
-    gate: &JobServerGate,
-    items: Vec<T>,
-    f: &F,
-) -> Result<Vec<R>, ExecError>
+fn run_with_gate<T, R, F>(gate: &JobServerGate, items: Vec<T>, f: &F) -> Result<Vec<R>, ExecError>
 where
     T: Send,
     R: Send,

@@ -378,11 +378,12 @@ pub fn sync(path: &Path, options: SyncOptions) -> Result<SyncReport, CoreError> 
     }
 
     let vault_root = &ctx.vault_root;
-    let exec_results = tetch_exec::run_parallel(options.jobs, prepared, |(target, input_hashes)| {
-        let outcome = tetch_exec::run_command(vault_root, &target.key);
-        (target, input_hashes, outcome)
-    })
-    .map_err(CoreError::Parallel)?;
+    let exec_results =
+        tetch_exec::run_parallel(options.jobs, prepared, |(target, input_hashes)| {
+            let outcome = tetch_exec::run_command(vault_root, &target.key);
+            (target, input_hashes, outcome)
+        })
+        .map_err(CoreError::Parallel)?;
 
     let mut updated = Vec::new();
     let mut failures = Vec::new();

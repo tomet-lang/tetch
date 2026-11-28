@@ -1,37 +1,44 @@
+::export(
+  type: commonmark
+  path: "README.md"
+)
 ::id(tetch.readme)
-::meta{
-  title: "tetch - Tomet サイドカー生成・外部抽出・同期ツール"
-}
+::meta(
+  lang:  ja
+  title: "tetch - Tomet 向け command キャッシュ実行・検証ツール"
+)
+
+$macro.generated_by(self::path)
 
 =[ tetch ]
 
-非 Tomet ファイル（動画、画像、スクリプト、ソースコードなど）と Tomet を繋ぎ止めるサイドカー生成・外部メタデータ抽出・同期 CLI。
+`tomet` エコシステムの他ツール（`tomet`・`fs-catasto`・`twrit` 等）を pure に保つための隔離層 CLI。
 
-純粋で静的な Tomet の外側に広がる OS 世界から、外部コマンド（`ffprobe`, `exiftool`, `git`, シェル等）という「劇薬（Caustic）」を用いてメタデータを採取し、Tomet サイドカー（`.tmt`）へ深く刻印（Etch）します。
+`.tmt` や `.ctmt` 文書に書かれた `$cache.command(...)` を収集し、外部コマンドを実行してキャッシュファイル（`.cache.ctmt`）へ書き出します。`tomet` 側はコマンドを一切実行せず、書き出されたキャッシュを純粋に読み込みます。
 
 ==[ 特徴 ]
 
-- **異種ファイルの接着**: `.mp4`, `.rs`, `.sh`, `.jpg` などの横に、静的な `.tmt` 副読本をスキャフォールド。
-- **Blueprint 駆動の外部抽出**: `${etch.target.sha256}` や `${etch.cmd("...")}` を使った自由なメタデータ抽出。
-- **ドリフト検知**: 対象ファイルが変更・再エンコードされたズレを `tetch check` で検知。
-- **非破壊同期**: `tetch sync` は人間が書いた本文（Body）を保持したまま、メタデータのみを安全に再計算・更新。
-- **sisho 連携**: `sisho check` に乗せられる終了コード体系（0: OK, 1: 変更検知, 2: エラー）と JSON 出力を完備。
+- **純粋性の分離**: 文書側にはツール名 `tetch` を書かず、汎用キャッシュ式 `$cache.command("...")` を記述。`tomet` はキャッシュを読むだけに徹します。
+- **1コマンド1ファイル**: `<cache_dir>/command/<sha256>.cache.ctmt` として `cotomet` 形式で保存。既定（リポジトリ内）と `local: true`（ローカル限定）を選択可能。
+- **`inputs` によるドリフト検知**: `inputs: (...)` に指定したファイルの SHA-256 を記録し、`tetch check` がコマンドを再実行せずに `stale` を検知。
+- **信頼境界**: マシンローカルな `$XDG_DATA_HOME/tetch/trust.json` でコマンド単位の実行承認を管理。未承認コマンドは実行しません。
+- **`sisho` 連携**: `sisho check` に組み込める終了コード体系（`0` OK / `1` 失敗 / `2` エラー / `126` 未承認）と `--json` / `--version` を備えます。
 
 ==[ 使い方 ]
 
 ```bash
-# 1. デフォルトのサイドカーを生成
-tetch init assets/sample.mp4
-
-# 2. ブループリントを指定して外部コマンドを実行・焼き込み
-tetch init scripts/deploy.sh --blueprint blueprints/script.blueprint.tmt
-
-# 3. リポジトリ内のサイドカーの整合性・ドリフトを検証 (CI用)
-tetch check .
-
-# 4. JSON 形式で結果を出力
-tetch check . --format json
-
-# 5. 更新された対象ファイルに合わせてメタデータを再同期
-tetch sync .
+`` # キャッシュの整合性・ドリフトを検証（コマンドは実行しない）
+`` tetch check .
+``
+`` # コマンドの実行を承認し、キャッシュを生成・更新
+`` tetch allow .
+`` tetch sync .
+``
+`` # 全コマンドとキャッシュ状態を確認
+`` tetch list .
+``
+`` # 参照されなくなったキャッシュを削除
+`` tetch clean .
 ```
+
+詳細は設計メモ（@link(tmtroot/dev/design.tmt)）を参照。

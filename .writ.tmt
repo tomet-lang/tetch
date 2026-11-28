@@ -1,0 +1,57 @@
+::kind(writ)
+
+=[ Writ: workspace root ]
+
+Rules the `tetch` repository obeys.
+
+Scope is this directory and everything under it. A narrower rule lives in a
+`.writ.tmt` closer to what it governs; read every `.writ.tmt` from a file up
+to here, the way `.gitignore` is read.
+
+Only the author edits this file. An agent that finds a rule in its way
+proposes an edit here and stops. It does not work around the rule, and it
+does not relax the rule to fit the change it wanted to make.
+
+==[ crate-layering ]
+
+@rule(crate-layering){
+  guard: (twrit: layers)
+  layers: (
+    2: ("app")
+    1: ("crates/tetch-core")
+    0: ("crates/tetch-exec")
+  )
+}
+
+Every workspace member belongs to exactly one layer, and depends only on
+layers strictly below its own. Same-layer dependencies are allowed;
+upward ones are not.
+
+Layer 0 holds shell command execution and jobserver concurrency gating
+(`tetch-exec`). Layer 1 holds vault collection, input hashing, `.cache.ctmt`
+read/write, trust database, and `check` / `sync` / `clean` / `list` operations
+(`tetch-core`). Layer 2 is the CLI program (`app` / `tetch-cli`).
+
+==[ process-door ]
+
+@rule(process-door){
+  guard: (twrit: door)
+  door: (
+    names:   ("std::process::Command")
+    within:  ("crates/*", "app")
+    allowed: ("crates/tetch-exec")
+  )
+}
+
+Only `crates/tetch-exec` spawns external commands via `std::process::Command`.
+Keeping all process spawning in one small Layer 0 crate preserves the purity
+boundary of `tetch-core` and `tetch-cli`.
+
+==[ tmtroot-output-not-edited ]
+
+@rule(tmtroot-output-not-edited){
+  guard: (runs: "just docs-check")
+}
+
+A file exported from @dir(tmtroot/) is generated. Do not hand-edit it. Edit
+the source and re-export.

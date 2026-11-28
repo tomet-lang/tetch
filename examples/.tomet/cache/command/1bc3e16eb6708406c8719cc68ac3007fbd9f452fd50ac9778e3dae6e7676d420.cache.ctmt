@@ -1,0 +1,5 @@
+::kind(cache)
+
+key: "wc -l < sample.sh"
+value: "4"
+meta: (inputs: (sample.sh: 6c46ef723de0d9065eefadcfee392d648477ed2fb00611a48778e3952f701358))

@@ -1,24 +1,20 @@
 [workspace]
-resolver = "3"
-members = [
-  "crates/tetch-exec",
-  "crates/tetch-core",
-  "app",
-]
+resolver        = "3"
+members         = ["crates/tetch-exec", "crates/tetch-core", "app"]
 default-members = ["app"]
 
 [workspace.package]
-version = "0.1.0"
-edition = "2024"
+version      = "0.1.0"
+edition      = "2024"
 rust-version = "1.85"
-license = "MIT OR Apache-2.0"
-homepage = "https://github.com/tomet-lang/tetch"
-repository = "https://github.com/tomet-lang/tetch"
+license      = "MIT OR Apache-2.0"
+homepage     = "https://github.com/tomet-lang/tetch"
+repository   = "https://github.com/tomet-lang/tetch"
 
 [workspace.dependencies]
 #--- Internal ---
-tetch-exec = { path = "crates/tetch-exec" }
 tetch-core = { path = "crates/tetch-core" }
+tetch-exec = { path = "crates/tetch-exec" }
 #--- Tomet ---
 tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git" }
 tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git" }

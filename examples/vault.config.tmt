@@ -1,0 +1,3 @@
+::kind(config)
+::id(examples-vault)
+::cache(dir: ".tomet/cache")

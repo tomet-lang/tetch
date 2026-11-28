@@ -285,12 +285,18 @@ B: $cache.command("printf 'beta\n'")
     assert_eq!(bad_only.status.code(), Some(2));
 
     // Allow only A by hash prefix; syncing only A succeeds, syncing all still refuses B.
-    assert_eq!(sb.run(&["allow", "--only", prefix_a]).status.code(), Some(0));
+    assert_eq!(
+        sb.run(&["allow", "--only", prefix_a]).status.code(),
+        Some(0)
+    );
     assert_eq!(sb.run(&["sync", "--only", prefix_a]).status.code(), Some(0));
     assert_eq!(sb.run(&["sync"]).status.code(), Some(126));
 
     // Untrust A resets it back to untrusted -> `sync --force --only` now refuses with 126.
-    assert_eq!(sb.run(&["untrust", "--only", prefix_a]).status.code(), Some(0));
+    assert_eq!(
+        sb.run(&["untrust", "--only", prefix_a]).status.code(),
+        Some(0)
+    );
     assert_eq!(
         sb.run(&["sync", "--force", "--only", prefix_a])
             .status
@@ -306,7 +312,10 @@ B: $cache.command("printf 'beta\n'")
 fn sync_command_failure_exits_one_and_preserves_cache() {
     let sb = CliSandbox::new("cmd_fail");
     sb.write("vault.config.tmt", "::cache(dir: \".tomet/cache\")\n");
-    sb.write("doc.tmt", "Fail: $cache.command(\"echo oops >&2; exit 7\")\n");
+    sb.write(
+        "doc.tmt",
+        "Fail: $cache.command(\"echo oops >&2; exit 7\")\n",
+    );
 
     assert_eq!(sb.run(&["allow"]).status.code(), Some(0));
 
