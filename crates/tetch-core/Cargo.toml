@@ -1,0 +1,25 @@
+[package]
+name                 = "tetch-core"
+version.workspace    = true
+edition.workspace    = true
+rust-version.workspace = true
+license.workspace    = true
+homepage.workspace   = true
+repository.workspace = true
+description          = "Layer 1 core logic for tetch: vault collection, input hashing, cache inspection, trust DB, and sync/check/clean/list."
+
+[dependencies]
+tetch-exec        = { workspace = true }
+tomet-ast         = { workspace = true }
+tomet-ast-parser  = { workspace = true }
+tomet-cache       = { workspace = true }
+tomet-config      = { workspace = true }
+tomet-indexer     = { workspace = true }
+tomet-load        = { workspace = true }
+tomet-load-config = { workspace = true }
+tomet-scalar      = { workspace = true }
+#--- Crates.io ---
+directories = { workspace = true }
+serde       = { workspace = true }
+serde_json  = { workspace = true }
+sha2        = { workspace = true }

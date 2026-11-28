@@ -1,0 +1,21 @@
+[package]
+name                   = "tetch-cli"
+version.workspace      = true
+edition.workspace      = true
+rust-version.workspace = true
+license.workspace      = true
+homepage.workspace   = true
+repository.workspace = true
+description            = "CLI binary (`tetch`) for executing and verifying Tomet `$cache.command(...)` entries."
+publish                = false
+
+[[bin]]
+name = "tetch"
+path = "src/main.rs"
+
+[dependencies]
+tetch-core = { workspace = true }
+tetch-exec = { workspace = true }
+#--- Crates.io ---
+clap       = { workspace = true }
+serde_json = { workspace = true }

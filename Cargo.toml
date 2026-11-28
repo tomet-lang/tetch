@@ -1,6 +1,11 @@
 [workspace]
 resolver = "3"
-members = []
+members = [
+  "crates/tetch-exec",
+  "crates/tetch-core",
+  "app",
+]
+default-members = ["app"]
 
 [workspace.package]
 version = "0.1.0"
@@ -9,3 +14,35 @@ rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 homepage = "https://github.com/tomet-lang/tetch"
 repository = "https://github.com/tomet-lang/tetch"
+
+[workspace.dependencies]
+#--- Internal ---
+tetch-exec = { path = "crates/tetch-exec" }
+tetch-core = { path = "crates/tetch-core" }
+#--- Tomet ---
+tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-cache       = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-config      = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-indexer     = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-load        = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-scalar      = { git = "https://github.com/tomet-lang/tomet.git" }
+#---
+jobserver-gate = { git = "https://github.com/tomet-lang/jobserver-gate.git" }
+#--- Crates.io ---
+clap        = { version = "4.6", features = ["derive"] }
+directories = "6.0"
+serde       = { version = "1", features = ["derive"] }
+serde_json  = { version = "1", features = ["preserve_order"] }
+sha2        = "0.10"
+
+[profile.release]
+opt-level     = 3
+lto           = "fat"
+codegen-units = 1
+panic         = "abort"
+strip         = true
+
+[profile.dev.package."*"]
+opt-level = 3
