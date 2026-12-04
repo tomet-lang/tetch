@@ -1,4 +1,4 @@
-<!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet export .`. -->
+<!-- Generated from tmtroot/agents.tmt. Edit that, then `tomet-convert .`. -->
 
 # Tetch
 
@@ -33,7 +33,7 @@ All Markdown files (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`) are generated b
 
 - Never edit a generated `.md` file directly.
 - Always edit the corresponding `.tmt` file under `tmtroot/`.
-- Run `just docs` (or `tomet export .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
+- Run `just docs` (or `tomet-convert .`) to regenerate the Markdown artifacts, and verify with `just docs-check`.
 - Direct edits to generated `.md` files will be overwritten and will fail lint checks.
 
 ## What this is
@@ -78,7 +78,7 @@ Useful recipes defined in `justfile`:
 - `just clippy`: Runs clippy across all targets with `-D warnings`.
 - `just fmt`: Formats tracked files via `nix fmt`.
 - `just docs`: Formats `.tmt` sources and generates derived Markdown documents.
-- `just docs-check`: Verifies `tomet check .`, `tomet format --check .`, and `tomet export --check .`.
+- `just docs-check`: Verifies `tomet check .`, `tomet format --check .`, and `tomet-convert --check .`.
 
 ## Task tracking & Workspaces
 
