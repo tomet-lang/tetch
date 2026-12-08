@@ -65,7 +65,6 @@ fn run_sync(args: &SyncArgs) -> ExitCode {
         only: args.only.clone(),
         dry_run: args.dry_run,
         allow_all: args.allow_all,
-        jobs,
     };
 
     match tetch_core::sync(&args.path, options) {

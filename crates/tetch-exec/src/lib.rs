@@ -2,9 +2,9 @@
 //!
 //! Layer 0: the **only** crate in `tetch` that spawns external processes.
 //!
-//! All shell command execution (`$cache.command(...)`) and GNU jobserver
-//! concurrency gating live here so upper layers (`tetch-core`, `tetch-cli`)
-//! never invoke `std::process::Command` directly.
+//! All shell command execution (`$cache.command(...)`) and running commands in
+//! parallel within the GNU jobserver budget live here, so upper layers
+//! (`tetch-core`, `tetch-cli`) never invoke `std::process::Command` directly.
 //!
 //! =[ Execution contract ]
 //!
@@ -14,17 +14,15 @@
 //!   written to cache.
 //! - Standard output must be valid UTF-8; trailing `\r` and `\n` characters
 //!   are stripped via [`str::trim_end_matches`].
-//! - Parallel batches respect an initialized global [`JobServerGate`] (such as
-//!   one inherited from `sisho` or `make`), or fall back to an in-process
-//!   concurrency limit.
+//! - Parallel batches run within the process-wide jobserver budget of
+//!   `jobserver_pool`: the jobserver inherited from `sisho` or `make`, or one
+//!   of the process's own.
 
 use std::fmt;
 use std::io;
+use std::panic::{self, AssertUnwindSafe};
 use std::path::Path;
 use std::process::Command;
-use std::sync::Mutex;
-
-use jobserver_gate::{Client, JobServerGate};
 
 /// Captured output of a successfully executed shell command.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,12 +59,7 @@ pub enum ExecError {
         /// UTF-8 decoding error.
         source: std::string::FromUtf8Error,
     },
-    /// Failed to initialize an in-process jobserver client.
-    Jobserver {
-        /// Underlying I/O error from `jobserver`.
-        source: io::Error,
-    },
-    /// A worker thread panicked during parallel execution.
+    /// An item panicked during parallel execution.
     ThreadPanicked,
 }
 
@@ -97,10 +90,7 @@ impl fmt::Display for ExecError {
                     "command `{command}` produced non-UTF-8 standard output: {source}"
                 )
             }
-            Self::Jobserver { source } => {
-                write!(f, "failed to initialize jobserver gate: {source}")
-            }
-            Self::ThreadPanicked => f.write_str("worker thread panicked during parallel execution"),
+            Self::ThreadPanicked => f.write_str("an item panicked during parallel execution"),
         }
     }
 }
@@ -110,15 +100,15 @@ impl std::error::Error for ExecError {
         match self {
             Self::Spawn { source, .. } => Some(source),
             Self::InvalidUtf8 { source, .. } => Some(source),
-            Self::Jobserver { source } => Some(source),
             Self::NonZero { .. } | Self::ThreadPanicked => None,
         }
     }
 }
 
-/// Initializes the process-wide GNU jobserver gate from inherited environment
-/// variables (`MAKEFLAGS` / `CARGO_MAKEFLAGS`), falling back to `jobs` or
-/// available CPU parallelism when no jobserver is inherited.
+/// Sets up the process-wide jobserver budget (`jobserver_pool`) from the jobserver
+/// inherited through the environment (`MAKEFLAGS` / `CARGO_MAKEFLAGS`), or, when
+/// none is inherited, one of the process's own allowing `jobs` commands at once
+/// (available CPU parallelism by default).
 ///
 /// # Safety
 ///
@@ -126,14 +116,14 @@ impl std::error::Error for ExecError {
 /// before background threads or file descriptors could collide with inherited
 /// jobserver pipes.
 pub unsafe fn init_jobserver(jobs: Option<usize>) -> io::Result<()> {
-    unsafe { jobserver_gate::init_global_from_env_or_limit(jobs.map(|j| j.max(1))) }
+    unsafe { jobserver_pool::init_from_env(jobs.map(|j| j.max(1))) }
 }
 
 /// Executes `command` in a platform shell with `current_dir` fixed to `vault_root`.
 ///
 /// - On Unix, executes `sh -c <command>`.
 /// - On Windows, executes `cmd /C <command>`.
-/// - If a global jobserver gate is initialized, the child command inherits it.
+/// - The child command inherits the process-wide jobserver.
 /// - On exit code `0`, decodes stdout as strict UTF-8 and strips all trailing
 ///   `\r` and `\n` characters (`trim_end_matches(['\r', '\n'])`).
 /// - On any non-zero exit status (or signal termination), returns
@@ -141,9 +131,7 @@ pub unsafe fn init_jobserver(jobs: Option<usize>) -> io::Result<()> {
 pub fn run_command(vault_root: &Path, command: &str) -> Result<CommandOutput, ExecError> {
     let mut cmd = shell_command(command);
     cmd.current_dir(vault_root);
-    if let Some(gate) = jobserver_gate::global() {
-        gate.configure(&mut cmd);
-    }
+    jobserver_pool::configure(&mut cmd);
 
     let output = cmd.output().map_err(|source| ExecError::Spawn {
         command: command.to_string(),
@@ -182,89 +170,19 @@ fn shell_command(command: &str) -> Command {
     cmd
 }
 
-/// Executes `f` over every item in `items` in parallel, respecting the global
-/// GNU jobserver gate if initialized or a local concurrency limit of `jobs`
-/// (defaulting to available parallelism).
+/// Executes `f` over every item in `items` in parallel within the process-wide
+/// jobserver budget (`jobserver_pool::map`).
 ///
-/// Results are returned in the exact order of `items`.
-pub fn run_parallel<T, R, F>(jobs: Option<usize>, items: Vec<T>, f: F) -> Result<Vec<R>, ExecError>
+/// Results are returned in the exact order of `items`. If `f` panics, no further
+/// item is started and the panic is reported as [`ExecError::ThreadPanicked`].
+pub fn run_parallel<T, R, F>(items: Vec<T>, f: F) -> Result<Vec<R>, ExecError>
 where
     T: Send,
     R: Send,
     F: Fn(T) -> R + Sync,
 {
-    if items.is_empty() {
-        return Ok(Vec::new());
-    }
-
-    if let Some(gate) = jobserver_gate::global() {
-        return run_with_gate(gate, items, &f);
-    }
-
-    if items.len() == 1 || jobs == Some(1) {
-        return Ok(items.into_iter().map(f).collect());
-    }
-
-    let limit = jobs
-        .unwrap_or_else(|| {
-            std::thread::available_parallelism()
-                .map(|n| n.get())
-                .unwrap_or(4)
-        })
-        .max(1);
-    let client =
-        Client::new(limit.saturating_sub(1)).map_err(|source| ExecError::Jobserver { source })?;
-    let gate = JobServerGate::new(client);
-    run_with_gate(&gate, items, &f)
-}
-
-fn run_with_gate<T, R, F>(gate: &JobServerGate, items: Vec<T>, f: &F) -> Result<Vec<R>, ExecError>
-where
-    T: Send,
-    R: Send,
-    F: Fn(T) -> R + Sync,
-{
-    let total = items.len();
-    let slots: Vec<Mutex<Option<R>>> = (0..total).map(|_| Mutex::new(None)).collect();
-
-    let panicked = std::thread::scope(|scope| {
-        let handles: Vec<_> = items
-            .into_iter()
-            .enumerate()
-            .map(|(idx, item)| {
-                let slots_ref = &slots;
-                scope.spawn(move || {
-                    let _token = gate.acquire();
-                    let result = f(item);
-                    *slots_ref[idx].lock().expect("slot mutex poisoned") = Some(result);
-                })
-            })
-            .collect();
-
-        let mut any_panic = false;
-        for handle in handles {
-            if handle.join().is_err() {
-                any_panic = true;
-            }
-        }
-        any_panic
-    });
-
-    gate.reclaim_implicit_token();
-
-    if panicked {
-        return Err(ExecError::ThreadPanicked);
-    }
-
-    let out = slots
-        .into_iter()
-        .map(|slot| {
-            slot.into_inner()
-                .expect("slot mutex poisoned")
-                .expect("completed thread populated slot")
-        })
-        .collect();
-    Ok(out)
+    panic::catch_unwind(AssertUnwindSafe(|| jobserver_pool::map(items, f)))
+        .map_err(|_| ExecError::ThreadPanicked)
 }
 
 #[cfg(test)]
@@ -272,7 +190,7 @@ mod tests {
     use super::*;
     use std::fs;
     use std::path::PathBuf;
-    use std::sync::atomic::{AtomicUsize, Ordering};
+
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
     struct TempDir(PathBuf);
@@ -354,25 +272,28 @@ mod tests {
     }
 
     #[test]
-    fn run_parallel_preserves_order_and_respects_jobs_limit() {
-        let active = AtomicUsize::new(0);
-        let max_active = AtomicUsize::new(0);
-        let items: Vec<usize> = (0..8).collect();
+    fn run_parallel_returns_results_in_the_order_of_the_items() {
+        let items: Vec<u64> = (0..8).collect();
 
-        let results = run_parallel(Some(2), items, |n| {
-            let cur = active.fetch_add(1, Ordering::SeqCst) + 1;
-            max_active.fetch_max(cur, Ordering::SeqCst);
-            std::thread::sleep(Duration::from_millis(20));
-            active.fetch_sub(1, Ordering::SeqCst);
+        let results = run_parallel(items, |n| {
+            std::thread::sleep(Duration::from_millis((8 - n) * 3));
             n * 10
         })
         .unwrap();
 
         assert_eq!(results, vec![0, 10, 20, 30, 40, 50, 60, 70]);
-        assert!(
-            max_active.load(Ordering::SeqCst) <= 2,
-            "observed max concurrency {} exceeded limit 2",
-            max_active.load(Ordering::SeqCst)
-        );
+    }
+
+    #[test]
+    fn a_panicking_item_is_reported_as_an_error() {
+        let err = run_parallel(vec![1, 2, 3], |n| {
+            if n == 2 {
+                panic!("item 2 failed");
+            }
+            n
+        })
+        .unwrap_err();
+
+        assert!(matches!(err, ExecError::ThreadPanicked));
     }
 }

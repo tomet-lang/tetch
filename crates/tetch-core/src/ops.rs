@@ -113,8 +113,6 @@ pub struct SyncOptions {
     pub dry_run: bool,
     /// Bypass the machine-local trust check (intended for controlled CI environments).
     pub allow_all: bool,
-    /// Optional concurrency ceiling when no external GNU jobserver is inherited.
-    pub jobs: Option<usize>,
 }
 
 /// A command rejected by [`sync`] because it is untrusted or denied.
@@ -378,12 +376,11 @@ pub fn sync(path: &Path, options: SyncOptions) -> Result<SyncReport, CoreError> 
     }
 
     let vault_root = &ctx.vault_root;
-    let exec_results =
-        tetch_exec::run_parallel(options.jobs, prepared, |(target, input_hashes)| {
-            let outcome = tetch_exec::run_command(vault_root, &target.key);
-            (target, input_hashes, outcome)
-        })
-        .map_err(CoreError::Parallel)?;
+    let exec_results = tetch_exec::run_parallel(prepared, |(target, input_hashes)| {
+        let outcome = tetch_exec::run_command(vault_root, &target.key);
+        (target, input_hashes, outcome)
+    })
+    .map_err(CoreError::Parallel)?;
 
     let mut updated = Vec::new();
     let mut failures = Vec::new();

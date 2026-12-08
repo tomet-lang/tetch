@@ -391,9 +391,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "jobserver-gate"
+name = "jobserver-pool"
 version = "0.1.0"
-source = "git+https://github.com/tomet-lang/jobserver-gate.git#d41e76767dc948cf89df3a1440968f8dd91c4ff8"
+source = "git+https://github.com/tomet-lang/jobserver-pool.git#8a30797dd8dc5986caffae40a46b98834b599e57"
 dependencies = [
  "jobserver",
 ]
@@ -734,7 +734,7 @@ dependencies = [
 name = "tetch-exec"
 version = "0.1.2"
 dependencies = [
- "jobserver-gate",
+ "jobserver-pool",
 ]
 
 [[package]]

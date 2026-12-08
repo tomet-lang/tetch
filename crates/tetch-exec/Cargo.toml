@@ -6,7 +6,7 @@ rust-version.workspace = true
 license.workspace      = true
 homepage.workspace     = true
 repository.workspace   = true
-description            = "Layer 0 shell command execution and GNU jobserver concurrency gate for tetch."
+description            = "Layer 0 shell command execution, run in parallel within the GNU jobserver budget, for tetch."
 
 [dependencies]
-jobserver-gate = { workspace = true }
+jobserver-pool = { workspace = true }
