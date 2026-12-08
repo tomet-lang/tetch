@@ -81,11 +81,14 @@ fn stderr_str(out: &Output) -> String {
 }
 
 #[test]
-fn version_prints_tetch_0_1_0_and_exits_zero() {
+fn version_prints_package_version_and_exits_zero() {
     let sb = CliSandbox::new("version");
     let out = sb.run(&["--version"]);
     assert_eq!(out.status.code(), Some(0), "stderr: {}", stderr_str(&out));
-    assert_eq!(stdout_str(&out).trim(), "tetch 0.1.0");
+    assert_eq!(
+        stdout_str(&out).trim(),
+        concat!("tetch ", env!("CARGO_PKG_VERSION"))
+    );
 }
 
 #[test]
