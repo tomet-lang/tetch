@@ -16,14 +16,14 @@ repository   = "https://github.com/tomet-lang/tetch"
 tetch-core = { path = "crates/tetch-core" }
 tetch-exec = { path = "crates/tetch-exec" }
 #--- Tomet ---
-tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-cache       = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-config      = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-indexer     = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-load        = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git" }
-tomet-scalar      = { git = "https://github.com/tomet-lang/tomet.git" }
+tomet-ast         = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-ast-parser  = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-cache       = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-config      = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-indexer     = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-load        = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-load-config = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
+tomet-scalar      = { git = "https://github.com/tomet-lang/tomet.git", tag = "v0.6.0" }
 #---
 jobserver-gate = { git = "https://github.com/tomet-lang/jobserver-gate.git" }
 #--- Crates.io ---

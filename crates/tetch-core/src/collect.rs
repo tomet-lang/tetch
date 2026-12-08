@@ -232,13 +232,13 @@ fn extract_command_requests(path: &Path) -> Result<Vec<LocatedCacheRequest>, Cor
         .is_some_and(|ext| ext.eq_ignore_ascii_case("ctmt"));
 
     let all = if is_ctmt {
-        let doc = tomet_ast_parser::parse_data_file(&src).map_err(|err| CoreError::Parse {
+        let doc = tomet_ast_parser::parse_data_document(&src).map_err(|err| CoreError::Parse {
             path: path.to_path_buf(),
             message: err.to_string(),
         })?;
         tomet_cache::collect_cache_requests_from_data_file(&doc)
     } else {
-        let doc = tomet_ast_parser::parse_file(&src).map_err(|err| CoreError::Parse {
+        let doc = tomet_ast_parser::parse_document(&src).map_err(|err| CoreError::Parse {
             path: path.to_path_buf(),
             message: err.to_string(),
         })?;
