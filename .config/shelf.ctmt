@@ -1,0 +1,20 @@
+::kind(shelf)
+
+book {
+  title: "tetch docs"
+  lang:  en
+  dest:  dist
+}
+
+build {
+  base:  "/tetch"
+  kinds: ("*", "!config", "!index", "!blueprint", "!vocabulary")
+}
+
+ui.markers {
+  enable:        true
+  strikethrough: true
+
+  custom {
+    fire: icon(flame, color: "#f97316")
+} }
