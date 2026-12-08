@@ -8,7 +8,7 @@ let
     inherit src;
 
     pname = "tetch";
-    version = "0.1.1";
+    version = "0.1.2";
   };
 
   cargoArtifacts = craneLib.buildDepsOnly commonArgs;

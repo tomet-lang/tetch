@@ -1,0 +1,23 @@
+::kind(changelog)
+
+::id(changelog-0-1-2)
+
+::export(type: commonmark, path: docs/changelog/0.1.2.md)
+
+::meta(
+  lang: en
+)
+
+@comment[Generated from tmtroot/changelog/0.1.2.tmt. Edit that, then `tomet-convert .`.]
+
+=[ 0.1.2 ]
+
+Released on 2026-12-08.
+
+==[ Fixes ]
+
+- @strong[test]: assert CARGO_PKG_VERSION instead of hardcoded 0.1.0
+
+==[ Other ]
+
+- @strong[pages]: add pages.yml via catasto

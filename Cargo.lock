@@ -703,7 +703,7 @@ dependencies = [
 
 [[package]]
 name = "tetch-cli"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "serde_json",
@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "tetch-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "directories",
  "serde",
@@ -732,7 +732,7 @@ dependencies = [
 
 [[package]]
 name = "tetch-exec"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "jobserver-gate",
 ]
